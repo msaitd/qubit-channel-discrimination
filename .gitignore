@@ -219,3 +219,13 @@ __marimo__/
 
 # Locally regenerated simulations and plots
 /outputs/
+/results/
+/figures/
+*.npz
+*.npy
+*.csv
+run.json
+*.zip
+*.pdf
+*.png
+*.docx

@@ -1,11 +1,33 @@
-"""Run in a fresh working directory; derived data are written next to these scripts."""
+"""Run the qubit-channel study locally or verify an existing run without rewriting it."""
+import argparse
 import subprocess
 import sys
 from pathlib import Path
 
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-existing", action="store_true",
+                        help="only verify the files already in results/")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("Validation needs assertions. Run without -O or PYTHONOPTIMIZE.")
     root = Path(__file__).resolve().parent
-    for script in ("test_qca.py", "simulation_qq.py", "vqc_demo.py", "order_agent.py", "figures.py"):
+    output = root / "results"
+    checks = ["verify.py", "refit_all.py"]
+    if args.check_existing:
+        if not (output / "replicates.csv").is_file() or not list(output.glob("design_*.npz")):
+            parser.error("Place the design archives and replicates.csv in results/ first.")
+        steps = checks
+    else:
+        if output.exists() and (not output.is_dir() or any(output.iterdir())):
+            parser.error("Existing results/ found. Use --check-existing or start in a clean copy.")
+        steps = ["experiment.py", "analyse.py", "envelopes.py", *checks, "plot.py"]
+    for script in steps:
+        print(f"Running {script}", flush=True)
         subprocess.run([sys.executable, "-B", str(root / script)], cwd=root, check=True)
-    print("Completed:", root / "outputs")
+    print("Verified:", output)
+
+
+if __name__ == "__main__":
+    main()
