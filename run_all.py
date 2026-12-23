@@ -14,10 +14,10 @@ def main():
         parser.error("Validation needs assertions. Run without -O or PYTHONOPTIMIZE.")
     root = Path(__file__).resolve().parent
     output = root / "results"
-    checks = ["verify.py", "refit_all.py"]
+    checks = ["verify_tables.py", "verify.py", "refit_all.py"]
     if args.check_existing:
         if not (output / "replicates.csv").is_file() or not list(output.glob("design_*.npz")):
-            parser.error("Place the design archives and replicates.csv in results/ first.")
+            parser.error("Place the NPZ files from S2 and all CSV and JSON files from S3 in results/ first.")
         steps = checks
     else:
         if output.exists() and (not output.is_dir() or any(output.iterdir())):

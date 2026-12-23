@@ -11,7 +11,12 @@ import mpmath as mp
 P=Path(__file__).resolve().parent/'results'
 def read(filename):
     with (P/(filename+'.csv')).open(encoding='utf-8') as f:
-        return list(csv.DictReader(f))
+        rows=list(csv.DictReader(f))
+    for line,row in enumerate(rows,2):
+        for key,value in row.items():
+            if key not in ('direction','law','noise') and not math.isfinite(float(value)):
+                raise ValueError(f'Non-finite {filename}:{line} column {key}')
+    return rows
 
 # Lemma 1: enumerate all deterministic binary rules on a two-element orbit,
 # including choices which do not switch on disagreement.
@@ -141,6 +146,8 @@ def evaluate_streams():
     group=[]
     for f in sorted(P.glob('design_*.npz')):
         with np.load(f,allow_pickle=False) as Z:
+            if not all(np.isfinite(Z[k]).all() for k in Z.files):
+                raise ValueError(f'Non-finite inputs: {f.name}')
             for idx,axis in enumerate(Z['u']):
                 def rotated(v,sgn):
                     P=np.outer(v@axis,axis)

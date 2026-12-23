@@ -5,9 +5,10 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 OUTFIG=OUT/'figures'
 OUTFIG.mkdir(exist_ok=True)
-mpl.rcParams.update({'font.size':9.2,'axes.titlesize':10.2,'axes.titleweight':'bold',
-    'axes.labelsize':9.4,'axes.spines.right':False,'axes.spines.top':False,'axes.edgecolor':'#536674',
-    'axes.grid':True,'grid.alpha':.21,'legend.frameon':False,'legend.fontsize':8.6,
+mpl.rcParams.update({'font.size':9.8,'axes.titlesize':10.4,'axes.titleweight':'bold',
+    'axes.labelsize':9.8,'axes.spines.right':False,'axes.spines.top':False,'axes.edgecolor':'#536674',
+    'axes.grid':True,'grid.alpha':.21,'legend.frameon':False,'legend.fontsize':9.8,
+    'legend.labelspacing':.25,'legend.handlelength':1.5,'legend.handletextpad':.45,
     'text.color':'#122637','axes.labelcolor':'#122637','xtick.color':'#344551',
     'ytick.color':'#344551','pdf.fonttype':42,'ps.fonttype':42,'axes.axisbelow':True})
 blue,red,green,purple='#14558d','#bf4d1f','#007e70','#794e92'
@@ -32,7 +33,7 @@ def geometric_plot():
     for v,z in [(1,'1'),(np.sqrt(2),r'$\sqrt{2}$')]:
         a.axvline(v,color='#687987',ls=':',lw=.95)
         a.text(v+.04,3.8,z)
-    a.legend(loc='upper left',handlelength=1.7)
+    a.legend(loc='upper left',handlelength=1.35,borderaxespad=.18)
     a.set_title('(a)  Attainable range, r = 0.2',loc='left')
     R=dataframe('curvature.csv')
     for s,k,m,lab in [('axial',blue,'o','Axial'),('planar',green,'s','Planar scalar = mixed'),
@@ -45,7 +46,7 @@ def geometric_plot():
     b.set(xlabel=r'Symmetric strength $t/r$',ylabel=r'Scaled loss $32rL/(\pi t^2)$',ylim=(.15,1.08))
     b.set_title('(b)  Local limits, r = 0.325',loc='left')
     b.set_yticks([.25,.5,.75,1.])
-    b.legend(loc='center left',ncol=1,fontsize=7.6,columnspacing=1,handlelength=1.5,bbox_to_anchor=(0,.72))
+    b.legend(loc='center left',ncol=1,bbox_to_anchor=(0,.70),borderaxespad=.12)
     save(fig,1)
 
 rows=[r for r in dataframe('summary.csv') if r['stream']=='0']

@@ -31,16 +31,19 @@ python -m unittest -v verify
 
 ## From equations to code
 
-The eight study scripts correspond to Supplement S1. [run_all.py](run_all.py) is a convenience wrapper for the commands below.
+The nine study scripts correspond to Supplement S1. [run_all.py](run_all.py) is a convenience wrapper for the commands below.
 
 | Step | Command | Purpose |
 | --- | --- | --- |
 | 1 | `python experiment.py 1` | Generate and reload the synthetic designs and counts, then fit and score six rules. Equations (1)–(4), (16) and (21)–(23). |
 | 2 | `python analyse.py` | Compute paired means and Monte Carlo standard errors, crossing brackets, exact rotation losses and local coefficients. Equations (13) and (17)–(20). |
 | 3 | `python envelopes.py` | Construct extremal spectra and check the matrix and physical feasibility bounds. Equations (5)–(11a) and (A.1). |
-| 4 | `python verify.py` | Test the measurement model, order reversal, spectral boundary cases and tuning by direct row deletion. Check the stored scores. |
-| 5 | `python refit_all.py` | Independently reselect penalties and refit all rules from the calibration data in matrix-entry coordinates. |
-| 6 | `python plot.py` | Regenerate figures 1–4 locally from the computed tables. |
+| 4 | `python verify_tables.py` | Check design files and independently recalculate pooled and per-stream summaries, paired standard errors, crossing brackets and analytical tables. |
+| 5 | `python verify.py` | Test the measurement model, order reversal, spectral boundary cases and tuning by direct row deletion. Check the stored scores. |
+| 6 | `python refit_all.py` | Independently reselect penalties and refit all rules from the calibration data in matrix-entry coordinates. |
+| 7 | `python plot.py` | Regenerate figures 1–4 locally from the computed tables. |
+
+Steps 4–6 run in read-only mode with `--check-existing`. The table check requires the complete study grid, both random streams, all six CSV files, the run configuration and all design archives. It rejects missing or duplicate rows and non-finite numeric values. It compares the ratio-of-means uncertainty via a paired covariance calculation and checks the integral tables by separate quadrature. It never replaces stored tables with recalculated ones.
 
 The argument to `experiment.py` sets the number of workers, not the number of replicates. [serial.py](serial.py) is equivalent to `python experiment.py 1`. Unlike the wrapper, the individual generation commands can overwrite existing files.
 

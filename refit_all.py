@@ -85,6 +85,8 @@ def audit():
             _,seed,start=file.stem.split('_')
             with np.load(file,allow_pickle=False) as archive:
                 z=dict(archive)
+            if not all(np.isfinite(v).all() for v in z.values()):
+                raise ValueError(f'Non-finite design: {file.name}')
             for j,u in enumerate(z['u']):
                 for l,law in enumerate(('uniform','polar')):
                     a,b,c,d=[z[k+str(l)][j] for k in 'abcd']
@@ -104,6 +106,9 @@ def audit():
                         def get(cols):
                             return np.array([[r[col] for col in cols] for r in observed],float)
                         stored=get(['ridge_lambda','lambda_skew','lambda_sym','use_skew'])
+                        if not all(np.isfinite(v).all() for v in
+                                   (params,acc,rms,get(list(observed[0])[7:]))):
+                            raise ValueError(f'Non-finite model check: {file.name}, row {j}')
                         mismatches+=np.sum((stored!=params).any(axis=1))
                         worst=np.maximum(worst,[np.abs(acc-get(names)).max(),
                                               np.abs(rms-get(['rmse_'+i for i in names])).max()])
@@ -112,6 +117,6 @@ def audit():
         assert next(rows,None) is None
     print('Rows:',total,'model evaluations:',total*len(names),'parameter differences:',mismatches,
           'max errors (accuracy, RMSE):',worst)
-    assert total==134400 and mismatches==0 and max(worst)<2e-8
+    assert total==134400 and mismatches==0 and np.isfinite(worst).all() and max(worst)<2e-8
 
 if __name__=='__main__': audit()

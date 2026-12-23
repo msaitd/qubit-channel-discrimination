@@ -16,6 +16,28 @@ def loss(x,y,l1,l2):
     return np.mean(res)
 
 class Checks(unittest.TestCase):
+    def test_table_guard(self):
+        from verify_tables import compare
+        x=np.array([.5,.75])
+        compare(x.copy(),x,'reference')
+        for bad in (np.nan,np.inf,-np.inf,.751):
+            with self.assertRaises(ValueError):
+                compare(np.array([.5,bad]),x,'modified entry')
+            with self.assertRaises(ValueError):
+                compare(x,np.array([.5,bad]),'modified reference')
+
+    def test_paired_aggregate(self):
+        from verify_tables import aggregate,MCOLS
+        a=np.zeros((4,len(MCOLS)))
+        a[:,MCOLS['bayes']]=.75
+        a[:,MCOLS['bestodd']]=[.7,.6,.7,.5]
+        a[:,MCOLS['skew']]=[.6,.5,.5,.4]
+        c=.75-a[:,MCOLS['bestodd']]
+        g=.75-a[:,MCOLS['skew']]
+        ratio=c.mean()/g.mean()
+        expected_se=(c-ratio*g).std(ddof=1)/(2*g.mean())
+        close(aggregate(a)[-2:],[ratio,expected_se],rtol=1.e-13,atol=1.e-15)
+
     def test_feature_reversal(self):
         u,a,b,c,d=design(777,0,0)
         close(features(a,b)[:,:3]*np.sqrt(2),np.cross(a,b),atol=2e-15)
@@ -179,6 +201,8 @@ def saved():
             for j in range(0,REPS,20):
                 with np.load(OUT/f'design_{seed}_{j:03}.npz') as raw:
                     arrays={k:raw[k] for k in raw.files}
+                if not all(np.isfinite(v).all() for v in arrays.values()):
+                    raise ValueError(f'Non-finite design: seed={seed}, start={j}')
                 for i in range(20):
                     z={k:v[i] for k,v in arrays.items()}
                     u=z['u']
@@ -203,6 +227,8 @@ def saved():
                                     for h,line in zip(hh,record):
                                         assert line[:7]==list(map(str,[seed,j+i,LAWS[l],NOISE[no],h,n,m]))
                                     Y=np.array([r[7:] for r in record],float)
+                                    if not np.isfinite(Y).all():
+                                        raise ValueError(f'Non-finite scores: seed={seed}, replicate={j+i}')
                                     coef=np.linalg.lstsq(X[:n],y.T,rcond=None)[0].T
                                     k=t1+hh[:,None]*g1/100
                                     v=t2+hh[:,None]*g2/100
@@ -211,6 +237,7 @@ def saved():
                                     fb=.5+.25*(np.maximum(k,-k)+np.maximum(v,-v)).mean(1)
                                     sc=.5+.25*(np.sign(coef@Xt.T)*(k-v)).mean(1)
                                     for key,vec in [('skew',sc),('bayes',fb),('bestodd',ob),('cost',fb-ob),('estimation',ob-sc)]:
+                                        if not np.isfinite(vec).all(): raise ValueError(f'Non-finite {key}')
                                         worst=max(worst,np.max(abs(Y[:,METRICS.index(key)]-vec)))
                                     rows+=len(Y)
                                     if (j+i)%40==0:
@@ -235,6 +262,7 @@ def saved():
                                                 ka=score(c,d,B); kb=score(d,c,B)
                                                 acc=.5+.25*np.mean(k[q]*np.sign(ka)+v[q]*np.sign(kb))
                                                 rms=np.sqrt(np.mean(((ka-k[q])**2+(kb-v[q])**2)/2))
+                                                if not np.isfinite([acc,rms]).all(): raise ValueError(f'Non-finite {key} refit')
                                                 worst=max(worst,abs(acc-r[key]),abs(rms-r['rmse_'+key]))
                                                 manual+=1
                                     if j+i==0 and n==12 and m==16:
