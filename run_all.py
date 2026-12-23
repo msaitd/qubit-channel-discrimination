@@ -17,7 +17,7 @@ def main():
     checks = ["verify_tables.py", "verify.py", "refit_all.py"]
     if args.check_existing:
         if not (output / "replicates.csv").is_file() or not list(output.glob("design_*.npz")):
-            parser.error("Place the NPZ files from S2 and all CSV and JSON files from S3 in results/ first.")
+            parser.error("Place the NPZ files from S1 and all CSV and JSON files from S2 in results/ first.")
         steps = checks
     else:
         if output.exists() and (not output.is_dir() or any(output.iterdir())):

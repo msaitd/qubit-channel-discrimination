@@ -1,4 +1,4 @@
-"""Read-only validation of S2/S3. No calls to the simulation or analysis code."""
+"""Read-only validation of the S1 designs and S2 results. No calls to the simulation or analysis code."""
 from pathlib import Path
 import ast
 import csv
@@ -58,7 +58,7 @@ def validate_designs(root):
             'run.json: unexpected design')
     require(all(isinstance(meta[s],str) and meta[s] for s in ('python','numpy')), 'run.json: missing versions')
     names = {f'design_{s}_{i:03}.npz' for s in SEEDS for i in range(0,200,20)}
-    require({p.name for p in root.glob('*.npz')}==names, 'S2: missing or unexpected design archive')
+    require({p.name for p in root.glob('*.npz')}==names, 'S1: missing or unexpected design archive')
     shapes = {'u':(20,3)}
     for l in range(2):
         for v in 'abcd':

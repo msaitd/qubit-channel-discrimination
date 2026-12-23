@@ -31,7 +31,7 @@ python -m unittest -v verify
 
 ## From equations to code
 
-The nine study scripts correspond to Supplement S1. [run_all.py](run_all.py) is a convenience wrapper for the commands below.
+The study code is distributed through this repository. [run_all.py](run_all.py) runs the following steps in order.
 
 | Step | Command | Purpose |
 | --- | --- | --- |
@@ -62,6 +62,11 @@ This script uses SciPy and mpmath to check the decision loss, reconstruct physic
 
 ## Data and licence
 
-This repository contains source code and instructions only. Experimental data, numerical results, figures and submission files are not tracked. To audit the manuscript supplements instead of generating new data, place the NPZ files from S2 and the CSV and JSON files from S3 together in a fresh `results/` directory. Run `python run_all.py --check-existing` and, with the additional dependencies installed, `python crosscheck.py`.
+This repository contains source code and instructions only. Experimental data, numerical results, figures and submission files are not tracked. To check the manuscript supplements without generating new data, install the dependencies in `requirements.txt` and create an empty `results/` directory in the repository root. Copy the following files directly into it, without nesting them in subdirectories:
+
+- **S1** (`S1_Designs.zip`): all 20 NPZ files containing probe designs and synthetic counts.
+- **S2** (`S2_Results.zip`): all six CSV files and `run.json`. The archive also contains the protocol and data dictionary.
+
+Run `python run_all.py --check-existing` and, with the additional dependencies installed, `python crosscheck.py`. Use a separate checkout for fresh simulations.
 
 The code is available under the [MIT licence](LICENSE).
